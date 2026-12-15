@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" style="font-family: Arial, sans-serif;">
+  <!-- Фон -->
+  <rect width="800" height="800" fill="#f8f9fa"/>
+  
+  <!-- Заголовок -->
+  <text x="400" y="40" text-anchor="middle" font-size="24" font-weight="bold" fill="#212529">Технологический радар «Будущее 2.0»</text>
+  
+  <!-- Центр радара -->
+  <g transform="translate(400, 420)">
+    <!-- Круги (Adopt, Trial, Assess, Hold) -->
+    <!-- Hold (внешний) -->
+    <circle cx="0" cy="0" r="320" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+    <circle cx="0" cy="0" r="240" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+    <circle cx="0" cy="0" r="160" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+    <circle cx="0" cy="0" r="80" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+    
+    <!-- Подписи кругов -->
+    <text x="0" y="-330" text-anchor="middle" font-size="14" fill="#6c757d">Hold</text>
+    <text x="0" y="-250" text-anchor="middle" font-size="14" fill="#6c757d">Assess</text>
+    <text x="0" y="-170" text-anchor="middle" font-size="14" fill="#6c757d">Trial</text>
+    <text x="0" y="-90" text-anchor="middle" font-size="14" fill="#6c757d">Adopt</text>
+
+    <!-- Линии секторов -->
+    <line x1="0" y1="-320" x2="0" y2="320" stroke="#adb5bd" stroke-width="2"/>
+    <line x1="-320" y1="0" x2="320" y2="0" stroke="#adb5bd" stroke-width="2"/>
+
+    <!-- Подписи секторов -->
+    <text x="180" y="-280" text-anchor="middle" font-size="12" font-weight="bold" fill="#495057">Данные и Хранение</text>
+    <text x="-180" y="-280" text-anchor="middle" font-size="12" font-weight="bold" fill="#495057">Языки и Фреймворки</text>
+    <text x="-180" y="290" text-anchor="middle" font-size="12" font-weight="bold" fill="#495057">Инфраструктура</text>
+    <text x="180" y="290" text-anchor="middle" font-size="12" font-weight="bold" fill="#495057">Инструменты и Методологии</text>
+
+    <!-- ТЕХНОЛОГИИ (Точки) -->
+    
+    <!-- Языки и Фреймворки (верхний левый) -->
+    <circle cx="-40" cy="-40" r="6" fill="#198754"/>
+    <text x="-50" y="-45" text-anchor="end" font-size="12" fill="#212529">Java / Spring</text>
+    
+    <circle cx="-60" cy="-60" r="6" fill="#198754"/>
+    <text x="-70" y="-65" text-anchor="end" font-size="12" fill="#212529">Python</text>
+    
+    <circle cx="-120" cy="-120" r="6" fill="#198754"/>
+    <text x="-130" y="-125" text-anchor="end" font-size="12" fill="#212529">Golang</text>
+    
+    <circle cx="-180" cy="-180" r="6" fill="#ffc107"/>
+    <text x="-190" y="-185" text-anchor="end" font-size="12" fill="#212529">React / Vue</text>
+    
+    <circle cx="-280" cy="-280" r="6" fill="#dc3545"/>
+    <text x="-290" y="-285" text-anchor="end" font-size="12" fill="#dc3545">PowerBuilder</text>
+
+    <!-- Данные и Хранение (верхний правый) -->
+    <circle cx="50" cy="-50" r="6" fill="#198754"/>
+    <text x="60" y="-55" font-size="12" fill="#212529">Data Lakehouse</text>
+    
+    <circle cx="70" cy="-70" r="6" fill="#198754"/>
+    <text x="80" y="-75" font-size="12" fill="#212529">PostgreSQL</text>
+    
+    <circle cx="110" cy="-110" r="6" fill="#198754"/>
+    <text x="120" y="-115" font-size="12" fill="#212529">Apache Kafka</text>
+    
+    <circle cx="170" cy="-170" r="6" fill="#ffc107"/>
+    <text x="180" y="-175" font-size="12" fill="#212529">Data Mesh</text>
+    
+    <circle cx="280" cy="-280" r="6" fill="#dc3545"/>
+    <text x="290" y="-285" font-size="12" fill="#dc3545">SQL Server 2008</text>
+
+    <!-- Инфраструктура (нижний левый) -->
+    <circle cx="-50" cy="50" r="6" fill="#198754"/>
+    <text x="-60" y="55" text-anchor="end" font-size="12" fill="#212529">Облака</text>
+    
+    <circle cx="-70" cy="70" r="6" fill="#198754"/>
+    <text x="-80" y="75" text-anchor="end" font-size="12" fill="#212529">Kubernetes</text>
+    
+    <circle cx="-130" cy="130" r="6" fill="#ffc107"/>
+    <text x="-140" y="135" text-anchor="end" font-size="12" fill="#212529">Airflow / Spark</text>
+    
+    <circle cx="-280" cy="280" r="6" fill="#dc3545"/>
+    <text x="-290" y="285" text-anchor="end" font-size="12" fill="#dc3545">Apache Camel (ESB)</text>
+
+    <!-- Инструменты и Методологии (нижний правый) -->
+    <circle cx="50" cy="50" r="6" fill="#198754"/>
+    <text x="60" y="55" font-size="12" fill="#212529">Портал Self-Service</text>
+    
+    <circle cx="70" cy="70" r="6" fill="#198754"/>
+    <text x="80" y="75" font-size="12" fill="#212529">DDD</text>
+    
+    <circle cx="200" cy="200" r="6" fill="#6c757d"/>
+    <text x="210" y="205" font-size="12" fill="#212529">Data Catalog</text>
+    
+    <circle cx="130" cy="130" r="6" fill="#ffc107"/>
+    <text x="140" y="135" font-size="12" fill="#212529">Data Governance</text>
+  </g>
+
+  <!-- Легенда -->
+  <g transform="translate(50, 750)">
+    <circle cx="0" cy="0" r="6" fill="#198754"/>
+    <text x="15" y="5" font-size="14" fill="#212529">Adopt (Внедрено/Внедряем)</text>
+    
+    <circle cx="220" cy="0" r="6" fill="#ffc107"/>
+    <text x="235" y="5" font-size="14" fill="#212529">Trial (Пилот)</text>
+    
+    <circle cx="380" cy="0" r="6" fill="#6c757d"/>
+    <text x="395" y="5" font-size="14" fill="#212529">Assess (Оценка)</text>
+    
+    <circle cx="550" cy="0" r="6" fill="#dc3545"/>
+    <text x="565" y="5" font-size="14" fill="#dc3545">Hold (Вывод из эксплуатации)</text>
+  </g>
+</svg>

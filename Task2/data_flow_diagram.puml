@@ -1,0 +1,75 @@
+@startuml Data_Flow_Diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Data Flow Diagram — Потоки данных между доменами «Будущее 2.0»
+
+LAYOUT_LEFT_RIGHT()
+
+' --- ВНЕШНИЕ АКТОРЫ И ПАРТНЕРЫ ---
+Person(patient, "Пациент / Клиент", "Получает мед. и фин. услуги")
+Person(operator, "Оператор клиники", "Работает с расписанием")
+Person(business, "Бизнес-пользователь", "Строит отчеты в портале")
+
+System_Ext(pharma, "Фарма-партнер", "Будущая интеграция: поставки, клин. испытания")
+System_Ext(electronics, "Производитель электроники", "Будущая интеграция: мед. оборудование")
+
+' --- ДОМЕН 1: КЛИНИКИ ---
+System_Boundary(domain_clinic, "Домен «Клиники и Медицина»") {
+    Container(clinic_ui, "Интерфейс оператора", "Web", "Замена PowerBuilder")
+    Container(med_core, "Медицинское ядро", "Java", "Бизнес-логика лечения, расписание")
+    ContainerDb(med_db, "Хранилище медданных", "PostgreSQL + S3", "Медкарты, снимки (строгий доступ)")
+}
+
+' --- ДОМЕН 2: ФИНТЕХ ---
+System_Boundary(domain_fintech, "Домен «Финтех и Банк»") {
+    Container(fintech_api, "Финтех-API", "Golang", "Платежи, кредиты")
+    ContainerDb(fintech_db, "Финансовая БД", "PostgreSQL", "Банковские данные")
+}
+
+' --- ДОМЕН 3: ИИ ---
+System_Boundary(domain_ai, "Домен «ИИ-сервисы»") {
+    Container(ai_service, "ИИ-анализ", "Python", "Обработка снимков, прогнозы")
+}
+
+' --- ДОМЕН 4: АНАЛИТИКА ---
+System_Boundary(domain_data, "Домен «Аналитика»") {
+    Container(data_ingest, "Data Ingest", "Spark/Airflow", "Сбор обезличенных данных")
+    ContainerDb(lakehouse, "Data Lakehouse", "S3 + Iceberg", "Единое хранилище аналитики")
+    Container(bi_portal, "Портал самообслуживания", "Superset/PowerBI", "Витрина данных")
+}
+
+' --- ИНТЕГРАЦИЯ ---
+ContainerQueue(event_bus, "Шина событий", "Apache Kafka", "Асинхронный обмен событиями между доменами")
+
+' --- ПОТОКИ ДАННЫХ ---
+Rel(patient, clinic_ui, "Записывается на прием")
+Rel(operator, clinic_ui, "Ведет расписание")
+Rel(clinic_ui, med_core, "Вызов API")
+Rel(med_core, med_db, "Чтение/запись ПДн")
+
+Rel(patient, fintech_api, "Оплата услуг, кредит")
+Rel(fintech_api, fintech_db, "Транзакции")
+
+Rel(med_core, ai_service, "Отправка снимков на анализ (по защищенному каналу)", "gRPC/HTTPS")
+Rel(ai_service, med_core, "Результаты анализа")
+
+' --- СЦЕНАРИЙ 1: Аналитика и отчетность ---
+Rel(med_core, event_bus, "События: визиты, диагнозы (обезличенные)")
+Rel(fintech_api, event_bus, "События: транзакции (агрегаты)")
+Rel(event_bus, data_ingest, "Поток событий")
+Rel(data_ingest, lakehouse, "Запись обезличенных данных")
+Rel(lakehouse, bi_portal, "Данные для витрин")
+Rel(business, bi_portal, "Строит отчеты")
+
+' --- СЦЕНАРИЙ 2: Будущие партнеры ---
+Rel(event_bus, pharma, "События: остатки лекарств, потребности (анонимно)")
+Rel(electronics, event_bus, "Телеметрия оборудования (события)")
+
+note right of event_bus
+  **Ключевая роль шины:**
+  Все домены публикуют события.
+  Никто не пишет напрямую в чужие БД.
+  DWH больше не центр вселенной.
+end note
+
+@enduml

@@ -1,0 +1,87 @@
+@startuml C4_Target_Architecture
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров C4 — Целевая архитектура «Будущее 2.0» (через год)
+
+LAYOUT_TOP_DOWN()
+
+' --- АКТОРЫ ---
+Person(operator, "Оператор клиники", "Работает с медкартами и расписанием")
+Person(doctor_ai, "Врач / ИИ-аналитик", "Работает с результатами исследований")
+Person(fintech_user, "Клиент финтех-сервисов", "Использует банковские услуги")
+Person(business_user, "Бизнес-пользователь", "Головной офис, менеджеры доменов")
+Person(analyst, "Аналитик данных", "Строит собственные отчёты в портале")
+
+' --- ДОМЕН КЛИНИК ---
+System_Boundary(clinic_domain, "Домен «Клиники»") {
+    Container(web_clinic, "Веб-интерфейс клиники", "React / Vue", "Замена PowerBuilder. Работа с расписанием и картами")
+    Container(med_core, "Медицинское ядро", "Java / Spring Boot", "Бизнес-логика клиник. Строгий контур ФЗ-152")
+    ContainerDb(med_db, "Медкарты и снимки", "PostgreSQL / S3", "Персональные и медицинские данные. НЕ попадают в аналитику")
+}
+
+' --- ДОМЕН ФИНТЕХ ---
+System_Boundary(fintech_domain, "Домен «Финтех и Банк»") {
+    Container(fintech_api, "Финтех-API", "Golang / Java", "Обработка транзакций, кредиты, счета")
+    ContainerDb(fintech_db, "Финансовая БД", "PostgreSQL", "Банковский контур, строгая отчетность")
+}
+
+' --- ДОМЕН ИИ ---
+System_Boundary(ai_domain, "Домен «ИИ-сервисы»") {
+    Container(ai_services, "ИИ-сервисы", "Python / FastAPI", "Анализ снимков, поддержка принятия решений")
+}
+
+' --- ИНТЕГРАЦИОННЫЙ СЛОЙ ---
+System_Boundary(integration_layer, "Интеграционный слой") {
+    Container(api_gateway, "API Gateway", "Kong / Yandex API Gateway", "Входная валидация (ФЛК), маршрутизация API")
+    Container(schema_registry, "Schema Registry", "Confluent / Apicurio", "Валидация контрактов сообщений (ФЛК)")
+    Container(stream_processing, "Потоковая обработка", "Kafka Streams / Flink", "Потоковые трансформации и обогащение")
+    Container(kafka, "Шина событий (Event Bus)", "Apache Kafka", "Асинхронная передача событий. Замена транспорта ESB")
+    Container(legacy_esb, "Legacy ESB (Camel)", "Apache Camel", "Временно: оставшиеся legacy-маршруты (Strangler Fig)")
+}
+
+' --- ДОМЕН АНАЛИТИКИ (Data Platform) ---
+System_Boundary(data_domain, "Домен «Аналитика и Витрина»") {
+    Container(data_ingest, "Сервис загрузки данных", "Airflow / Spark", "Собирает обезличенные данные из доменов, пакетные трансформации")
+    ContainerDb(data_lakehouse, "Data Lakehouse", "Object Storage + Iceberg/Delta", "Хранилище аналитических данных (без медкарт)")
+    Container(data_catalog, "Data Catalog & Governance", "DataHub / Atlas", "Каталог данных, управление доступом и качеством")
+    Container(self_service_bi, "Портал самообслуживания (BI)", "Power BI / Superset", "Конструктор отчетов, витрина данных для бизнеса")
+}
+
+' --- ВЗАИМОДЕЙСТВИЯ ---
+Rel(operator, web_clinic, "Работает")
+Rel(web_clinic, med_core, "Вызывает API")
+Rel(med_core, med_db, "Читает/пишет медданные")
+
+Rel(fintech_user, fintech_api, "Использует")
+Rel(fintech_api, fintech_db, "Читает/пишет")
+
+Rel(doctor_ai, ai_services, "Использует")
+Rel(ai_services, med_core, "Запрашивает снимки (по защищенному каналу)")
+
+' --- ИНТЕГРАЦИЯ ЧЕРЕЗ API GATEWAY И KAFKA ---
+Rel(med_core, api_gateway, "Вызовы API (валидация ФЛК)")
+Rel(fintech_api, api_gateway, "Вызовы API (валидация ФЛК)")
+Rel(api_gateway, kafka, "Публикация валидных событий")
+
+Rel(med_core, kafka, "Публикует события (без ПДн)")
+Rel(fintech_api, kafka, "Публикует фин. события")
+Rel(ai_services, kafka, "Публикует результаты анализа")
+
+Rel(kafka, stream_processing, "Поток событий")
+Rel(stream_processing, schema_registry, "Проверка схем (ФЛК)")
+Rel(stream_processing, kafka, "Обогащённые события")
+
+Rel(kafka, data_ingest, "Передает события")
+Rel(data_ingest, data_lakehouse, "Пишет обезличенные данные (пакетные трансформации)")
+Rel(data_lakehouse, data_catalog, "Регистрирует метаданные")
+Rel(business_user, self_service_bi, "Строит отчеты")
+Rel(analyst, self_service_bi, "Строит отчеты")
+Rel(self_service_bi, data_lakehouse, "Читает данные")
+Rel(self_service_bi, data_catalog, "Проверяет права (RBAC)")
+
+' --- МИГРАЦИЯ LEGACY ESB (STRANGLER FIG) ---
+Rel(legacy_esb, kafka, "Постепенный перевод маршрутов")
+Rel(legacy_esb, api_gateway, "Перевод ФЛК")
+
+
+@enduml
